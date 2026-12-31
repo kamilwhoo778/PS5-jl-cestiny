@@ -1,0 +1,57 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Get LibOrbisPkg (LGPL-3.0)
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/maxton/LibOrbisPkg external/LibOrbisPkg
+          $p = 'external/LibOrbisPkg/LibOrbisPkg.Core/LibOrbisPkg.Core.csproj'
+          $x = Get-Content $p -Raw
+          $x = $x -replace '<TargetFramework>netcoreapp3.0</TargetFramework>', '<TargetFramework>net8.0</TargetFramework>'
+          $x = $x -replace '<LangVersion>7.3</LangVersion>', '<LangVersion>latest</LangVersion>'
+          Set-Content $p $x
+          git -C external/LibOrbisPkg rev-parse HEAD
+
+      - name: Publish
+        run: dotnet publish src/BatmanCZ/BatmanCZ.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o dist
+
+      - name: Self-test
+        run: dist/BatmanCZ.exe --selftest
+
+      - name: Package
+        shell: pwsh
+        run: |
+          Copy-Item README.md, SPUSTI.bat dist/
+          Copy-Item external/LibOrbisPkg/LICENSE.txt dist/LibOrbisPkg-LICENSE.txt
+          Compress-Archive -Path dist/* -DestinationPath BatmanCZ-win-x64.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BatmanCZ-win-x64
+          path: BatmanCZ-win-x64.zip
+
+      - name: Release
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag 2>$null
+          gh release create latest BatmanCZ-win-x64.zip --title "BatmanCZ" --notes "Zostavené z ${{ github.sha }}" --latest
