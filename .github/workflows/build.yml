@@ -37,7 +37,7 @@ jobs:
       - name: Package
         shell: pwsh
         run: |
-          Copy-Item README.md, SPUSTI.bat dist/
+          Copy-Item README.md, NAVOD.md, SPUSTI.bat dist/
           Copy-Item external/LibOrbisPkg/LICENSE.txt dist/LibOrbisPkg-LICENSE.txt
           Compress-Archive -Path dist/* -DestinationPath BatmanCZ-win-x64.zip
 

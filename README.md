@@ -9,6 +9,10 @@ Preklad si nástroj stiahne sám z lokalizace.net. Je len na osobné použitie.
 
 ## Postup
 
+Celý návod krok za krokom až po hranie: [NAVOD.md](NAVOD.md).
+
+Skrátene:
+
 1. Dumpni Batmana z konzoly aj s posledným updatom (napr. ItemzFlow).
 2. Dump skopíruj na PC. Na disku treba ešte raz toľko miesta (asi 50 GB).
 3. Stiahni `BatmanCZ-win-x64.zip` z [Releases](../../releases/latest) a rozbaľ ho.
