@@ -34,7 +34,8 @@ static class SelfTest
                 Check(cz.IntFiles().Count > 50, $".int súbory: {cz.IntFiles().Count}");
                 Check(cz.FontsGfx.Length > 1000 && Encoding.ASCII.GetString(cz.FontsGfx, 0, 3) == "CFX", "písmo fonts_en.gfx");
                 Check(cz.Decompressor.Length > 1000 && cz.Decompressor[0] == 'M' && cz.Decompressor[1] == 'Z', "decompress.exe");
-                Check(Encoding.Latin1.GetString(cz.GfxFontsInt).Contains("FontLib"), "GFxFonts.int");
+                var gfx = Program.Decode(cz.GfxFontsInt, out var genc);
+                Check(gfx.Contains("FontLib=") && gfx.Contains("CookedPCConsole"), $"GFxFonts.int ({genc.WebName})");
             }
 
             // 2. Subtitle import on a tiny hand-made package.
@@ -44,7 +45,7 @@ static class SelfTest
             Check(r.Written && r.Replaced == 2 && r.LinesNeeded == 2, $"import UPK (vložené {r.Replaced}, treba {r.LinesNeeded})");
             var back = ReadDialogue(upkOut);
             Check(back.Count == 4 && back[0] == "Ahoj\r\nsvet" && back[1] == "Hallo" && back[2] == "Bonjour" && back[3] == "Druhý řádek",
-                "UPK po importe: " + string.Join(" | ", back));
+                "UPK po importe: " + string.Join(" | ", back).Replace("\r\n", "[/n]"));
             var r2 = SubtitleImporter.Import(upk, Path.Combine(dir, "out2", "test.upk"), new[] { "len jeden" }, allowMismatch: false);
             Check(!r2.Written, "nesedí počet riadkov: súbor sa nezapíše");
 

@@ -366,7 +366,7 @@ static class Program
         b.Length >= 2 && b[0] == 0xFF && b[1] == 0xFE ? "UTF-16LE" :
         b.Length >= 3 && b[0] == 0xEF && b[1] == 0xBB && b[2] == 0xBF ? "UTF-8 BOM" : "bez BOM";
 
-    static string Decode(byte[] b, out Encoding enc)
+    internal static string Decode(byte[] b, out Encoding enc)
     {
         if (b.Length >= 2 && b[0] == 0xFF && b[1] == 0xFE) { enc = Encoding.Unicode; return enc.GetString(b, 2, b.Length - 2); }
         if (b.Length >= 3 && b[0] == 0xEF && b[1] == 0xBB && b[2] == 0xBF) { enc = new UTF8Encoding(true); return Encoding.UTF8.GetString(b, 3, b.Length - 3); }
