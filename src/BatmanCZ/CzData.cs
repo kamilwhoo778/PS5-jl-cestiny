@@ -12,7 +12,8 @@ namespace BatmanCZ;
 /// </summary>
 sealed class CzData
 {
-    public const string DownloadUrl = "https://lokalizace.net/api/download/128";
+    public const string PageUrl = "https://lokalizace.net/localizations/batman-akham-knight";
+    public const int FallbackId = 128;
     const string InstallerName = "Batman_AK_Intall_Class.exe";
     const string ResourceName = "Batman_AK_CZ_V11.Resources.resources";
 
@@ -25,15 +26,11 @@ sealed class CzData
     public byte[] GfxFontsInt;
     public byte[] Decompressor;
 
-    public static async Task DownloadAsync(string target)
+    public static async Task<string> DownloadAsync(string target)
     {
-        using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("BatmanCZ/1.0 (personal use)");
-        using var resp = await http.GetAsync(DownloadUrl, HttpCompletionOption.ResponseHeadersRead);
-        resp.EnsureSuccessStatusCode();
-        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(target)));
-        await using var fs = File.Create(target);
-        await resp.Content.CopyToAsync(fs);
+        var url = await Lokalizace.ResolveAsync(PageUrl, FallbackId);
+        await Lokalizace.DownloadAsync(url, target);
+        return url;
     }
 
     public static CzData Load(string zipPath)

@@ -9,7 +9,7 @@ sealed class Report : IDisposable
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
         file = new StreamWriter(path, append: false, new System.Text.UTF8Encoding(true)) { AutoFlush = true };
-        Line($"BatmanCZ {typeof(Report).Assembly.GetName().Version} | {DateTime.Now:yyyy-MM-dd HH:mm}");
+        Line($"PS5 jl češtiny {typeof(Report).Assembly.GetName().Version} | {DateTime.Now:yyyy-MM-dd HH:mm}");
     }
 
     public void Line(string s = "")

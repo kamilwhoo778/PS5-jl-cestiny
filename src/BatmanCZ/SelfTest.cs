@@ -38,6 +38,30 @@ static class SelfTest
                 Check(gfx.Contains("FontLib=") && gfx.Contains("CookedPCConsole"), $"GFxFonts.int ({genc.WebName})");
             }
 
+            // 1b. It Takes Two: download, unpack, build the console .pak (nothing is uploaded).
+            byte[] locres = null;
+            try
+            {
+                using var rp0 = new Report(Path.Combine(dir, "itt", "report.txt"));
+                locres = await ItTakesTwo.GetLocres(Path.Combine(dir, "itt"), rp0);
+            }
+            catch (HttpRequestException ex) { Console.WriteLine("POZOR Stiahnutie It Takes Two nešlo: " + ex.Message); }
+            if (locres != null)
+            {
+                int czech = ItTakesTwo.CountCzechStrings(locres);
+                Check(czech > 1000, $"It Takes Two: riadkov s češtinou {czech}");
+                var pak = ItTakesTwo.BuildPakV3("../../../", new[] { (ItTakesTwo.LocresPath, locres) });
+                var pakFile = Path.Combine(dir, "itt", "test.pak");
+                File.WriteAllBytes(pakFile, pak);
+                var back0 = ItTakesTwo.ReadPakFile(pakFile, ItTakesTwo.LocresPath);
+                Check(back0 != null && back0.AsSpan().SequenceEqual(locres), "It Takes Two: .pak sa dá prečítať späť");
+                // Same translation version as the pak checked by hand with repak: must match byte for byte.
+                if (Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(locres)) == "F4AB8484ED2449F9511C8FED14E4F8C540744E620786C05843131DF33D495E9E")
+                    Check(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(pak)) == "1B3F9A06F5B4F40594053FED56E6248CC512CCD931EA64701F4B682FD1C64335",
+                        "It Takes Two: .pak je zhodný s repak");
+                else Console.WriteLine("POZOR Preklad It Takes Two je novší, porovnanie s repak preskočené.");
+            }
+
             // 2. Subtitle import on a tiny hand-made package.
             string upk = Path.Combine(dir, "test.upk"), upkOut = Path.Combine(dir, "out", "test.upk");
             File.WriteAllBytes(upk, MakeUpk(new[] { "Hello", "Hallo", "Bonjour" }, new[] { "Second line" }));

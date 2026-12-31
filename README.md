@@ -1,57 +1,45 @@
-# BatmanCZ: čeština do Batman: Arkham Knight pre PS4 (CUSA00135)
+# PS5 jl češtiny
 
-Nástroj vezme dump tvojej hry a vloží do neho český preklad od tímu
-[Lokalizace.net](https://lokalizace.net/localizations/batman-akham-knight).
-Na konci postaví balík PKG, ktorý nainštaluješ na PS5 s jailbreakom.
+Český preklad z PC do hier na PS5 s jailbreakom (firmvér 14.42).
+Iba na osobné použitie.
 
-Dump ostáva u teba na disku. Na GitHub nejde nič z hry ani z prekladu.
-Preklad si nástroj stiahne sám z lokalizace.net. Je len na osobné použitie.
+| Hra | Verzia | Návod |
+|---|---|---|
+| Batman: Arkham Knight | PS4, CUSA00135 | [NAVOD-BATMAN.md](NAVOD-BATMAN.md) |
+| It Takes Two | PS5, PPSA02343 (aj PS4, CUSA16746) | [NAVOD-IT-TAKES-TWO.md](NAVOD-IT-TAKES-TWO.md) |
 
-## Postup
+## Ako to funguje
 
-Celý návod krok za krokom až po hranie: [NAVOD.md](NAVOD.md).
+1. Stiahni `PS5-jl-cestiny-win-x64.zip` z [Releases](../../releases/latest) a rozbaľ ho.
+2. Spusti `BATMAN.bat` alebo `IT-TAKES-TWO.bat`.
+3. Nástroj si sám stiahne český preklad z lokalizace.net a prerobí ho pre konzolu.
+4. Ďalej pokračuj podľa návodu pre danú hru.
 
-Skrátene:
+V tomto repe nie sú žiadne súbory hier ani prekladov, iba nástroj.
+Preklad sa sťahuje zakaždým z lokalizace.net, na tvojom vlastnom PC.
 
-1. Dumpni Batmana z konzoly aj s posledným updatom (napr. ItemzFlow).
-2. Dump skopíruj na PC. Na disku treba ešte raz toľko miesta (asi 50 GB).
-3. Stiahni `BatmanCZ-win-x64.zip` z [Releases](../../releases/latest) a rozbaľ ho.
-4. Pretiahni priečinok s dumpom na `SPUSTI.bat`.
-5. Počkaj. PKG trvá dlho.
-6. Výsledok je vedľa dumpu v priečinku `<dump>-CZ`:
-   - `pkg\*.pkg` je hra s češtinou,
-   - `subory\` sú len zmenené súbory,
-   - `report.txt` hovorí, čo sa podarilo.
-7. Pôvodnú hru na PS5 odinštaluj (uložené pozície ostanú) a nainštaluj nový PKG
-   (etaHEN + kstuff-ng).
-
-Ak spúšťaš hru priamo z priečinka s dumpom, PKG netreba.
-Spusti s `--no-pkg` a obsah `subory\` skopíruj cez dump.
-
-Ak niečo nevyjde, pošli `report.txt`.
-
-## Čo sa mení
-
-| Časť | Súbory |
-|---|---|
-| titulky v rozhovoroch | `.upk` v priečinku Cooked |
-| menu a texty | `Localization/INT/*.int` |
-| písmo s č, ř, ě, ů | `fonts_en.gfx` + `GFxFonts.int` |
-| titulky vo videách | 4 súbory `.usm` |
-
-Riadky sa vkladajú iba vtedy, keď ich počet presne sedí s PS4 verziou.
-Inak súbor ostane po anglicky a report to vypíše.
+| Hra | Čo nástroj urobí | Dump treba? |
+|---|---|---|
+| Batman | vloží text do 1 722 súborov hry, menu, písmo, titulky videí, postaví PKG | áno |
+| It Takes Two | zabalí český text do jedného `.pak` + mód pre PS5Mods Manager | nie |
 
 ## Voľby
 
 ```
-BatmanCZ.exe <dump> [--out <priečinok>] [--cz <zip>] [--no-pkg]
-                    [--allow-mismatch] [--decompress-args "..."] [--fontlib "<cesta>"]
+PS5Cestiny.exe ittakestwo [--out <priečinok>]
+PS5Cestiny.exe batman <dump> [--out <priečinok>] [--cz <zip>] [--no-pkg]
+                             [--allow-mismatch] [--decompress-args "..."] [--fontlib "<cesta>"]
+PS5Cestiny.exe --selftest
 ```
 
-## Zdroje
+Pri Batmanovi sa riadky vkladajú iba vtedy, keď ich počet presne sedí s PS4 verziou.
+Inak súbor ostane po anglicky a `report.txt` to vypíše.
 
-- Preklad: Lokalizace.net (licencia: osobné použitie, nešíriť ďalej).
-- Postup importu je prevzatý z ich inštalátora a prepísaný do C#.
-- `decompress.exe` (Gildor) je súčasťou ich inštalátora.
+## Zdroje a licencie
+
+- Preklady: [Lokalizace.net](https://lokalizace.net), licencia „osobné použitie“.
+  Batman: tím Lokalizace.Net. It Takes Two: tím COTT. Nešíriť ďalej.
+- Postup importu Batmana je prevzatý z ich inštalátora a prepísaný do C#.
+  `decompress.exe` (Gildor) je súčasťou ich inštalátora.
+- [cicdec](https://github.com/Bioruebe/cicdec) (BSD-3) rozbalí inštalátor It Takes Two.
 - PKG: [LibOrbisPkg](https://github.com/maxton/LibOrbisPkg), LGPL-3.0.

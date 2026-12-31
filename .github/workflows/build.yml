@@ -32,19 +32,19 @@ jobs:
         run: dotnet publish src/BatmanCZ/BatmanCZ.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o dist
 
       - name: Self-test
-        run: dist/BatmanCZ.exe --selftest
+        run: dist/PS5Cestiny.exe --selftest
 
       - name: Package
         shell: pwsh
         run: |
-          Copy-Item README.md, NAVOD.md, SPUSTI.bat dist/
+          Copy-Item README.md, NAVOD-BATMAN.md, NAVOD-IT-TAKES-TWO.md, BATMAN.bat, IT-TAKES-TWO.bat dist/
           Copy-Item external/LibOrbisPkg/LICENSE.txt dist/LibOrbisPkg-LICENSE.txt
-          Compress-Archive -Path dist/* -DestinationPath BatmanCZ-win-x64.zip
+          Compress-Archive -Path dist/* -DestinationPath PS5-jl-cestiny-win-x64.zip
 
       - uses: actions/upload-artifact@v4
         with:
-          name: BatmanCZ-win-x64
-          path: BatmanCZ-win-x64.zip
+          name: PS5-jl-cestiny-win-x64
+          path: PS5-jl-cestiny-win-x64.zip
 
       - name: Release
         if: github.ref == 'refs/heads/main'
@@ -53,4 +53,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag 2>$null
-          gh release create latest BatmanCZ-win-x64.zip --title "BatmanCZ" --notes "Zostavené z ${{ github.sha }}" --latest
+          gh release create latest PS5-jl-cestiny-win-x64.zip --title "PS5 jl češtiny" --notes "Zostavené z ${{ github.sha }}" --latest

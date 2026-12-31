@@ -15,6 +15,7 @@ static class Program
         public string DecompressArgs = "";
         public string FontLib;
         public bool SelfTest;
+        public string Game;
     }
 
     static async Task<int> Main(string[] args)
@@ -25,6 +26,22 @@ static class Program
         catch (ArgumentException ex) { Console.WriteLine(ex.Message); Usage(); return 2; }
 
         if (o.SelfTest) return await SelfTest.Run();
+
+        if (o.Game == null && o.Dump == null)
+        {
+            Console.WriteLine("Ktorá hra?");
+            Console.WriteLine("  1 = Batman: Arkham Knight (PS4, treba dump)");
+            Console.WriteLine("  2 = It Takes Two (PS4 aj PS5, dump netreba)");
+            o.Game = Console.ReadLine()?.Trim() == "2" ? "ittakestwo" : "batman";
+        }
+        if (o.Game == "ittakestwo")
+        {
+            int c;
+            try { c = await ItTakesTwo.Run(o.Out ?? Path.Combine(AppContext.BaseDirectory, "It Takes Two CZ")); }
+            catch (Exception ex) { Console.WriteLine(); Console.WriteLine("CHYBA: " + ex); c = 1; }
+            Pause();
+            return c;
+        }
 
         if (o.Dump == null)
         {
@@ -69,7 +86,9 @@ static class Program
                 case "-h": case "--help": Usage(); Environment.Exit(0); break;
                 default:
                     if (a.StartsWith("--")) throw new ArgumentException($"Neznáma voľba {a}.");
-                    o.Dump = a.Trim('"');
+                    if (a.Equals("batman", StringComparison.OrdinalIgnoreCase)) o.Game = "batman";
+                    else if (a.Equals("ittakestwo", StringComparison.OrdinalIgnoreCase)) o.Game = "ittakestwo";
+                    else o.Dump = a.Trim('"');
                     break;
             }
         }
@@ -79,7 +98,10 @@ static class Program
     static void Usage()
     {
         Console.WriteLine("""
-            Použitie: BatmanCZ.exe <priečinok s dumpom> [voľby]
+            Použitie:
+              PS5Cestiny.exe ittakestwo [--out <priečinok>]
+              PS5Cestiny.exe batman <priečinok s dumpom> [voľby]
+            Voľby pre Batmana:
               --out <priečinok>        kam dať výsledok (predvolené: vedľa dumpu, <dump>-CZ)
               --cz <zip>               český preklad z lokalizace.net (inak ho stiahne sám)
               --no-pkg                 nerobiť PKG, len zmenené súbory
@@ -130,8 +152,8 @@ static class Program
             czZip = Path.Combine(work, "cestina-batman.zip");
             if (!File.Exists(czZip))
             {
-                rep.Line($"Sťahujem z {CzData.DownloadUrl} ...");
-                await CzData.DownloadAsync(czZip);
+                rep.Line("Sťahujem češtinu z lokalizace.net ...");
+                rep.Line("Stiahnuté z " + await CzData.DownloadAsync(czZip));
             }
         }
         var cz = CzData.Load(czZip);

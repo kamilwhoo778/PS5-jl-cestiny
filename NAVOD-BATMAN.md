@@ -17,9 +17,9 @@ Krok za krokom od dumpu až po hranie. Platí pre európsku PS4 verziu
 
 6. USB disk pripoj k PC. Priečinok s dumpom skopíruj napríklad sem:
    `E:\cz-ps5\batman\hra\CUSA00135`
-7. Stiahni `BatmanCZ-win-x64.zip` z [Releases](../../releases/latest) a rozbaľ ho,
-   napríklad do `E:\cz-ps5\BatmanCZ`.
-8. Myšou pretiahni priečinok `CUSA00135` na súbor `SPUSTI.bat`.
+7. Stiahni `PS5-jl-cestiny-win-x64.zip` z [Releases](../../releases/latest) a rozbaľ ho,
+   napríklad do `E:\cz-ps5\PS5-jl-cestiny`.
+8. Myšou pretiahni priečinok `CUSA00135` na súbor `BATMAN.bat`.
 9. Otvorí sa čierne okno. Nástroj:
    - stiahne češtinu z lokalizace.net,
    - vloží text do 1 722 súborov hry,
@@ -58,7 +58,7 @@ Na disku treba okrem dumpu ešte asi 50 GB voľného miesta.
 
 Ak spúšťaš hru priamo z priečinka s dumpom, PKG netreba:
 
-1. Pretiahni dump na `SPUSTI.bat` alebo spusti `BatmanCZ.exe "<dump>" --no-pkg`.
+1. Pretiahni dump na `BATMAN.bat` alebo spusti `PS5Cestiny.exe batman "<dump>" --no-pkg`.
 2. Obsah priečinka `CUSA00135-CZ\subory\` skopíruj cez dump a prepíš súbory.
 
 ## Keď niečo nesedí
