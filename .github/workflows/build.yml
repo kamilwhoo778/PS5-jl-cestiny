@@ -9,48 +9,77 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-
       - name: Get LibOrbisPkg (LGPL-3.0)
         shell: pwsh
-        run: |
-          git clone --depth 1 https://github.com/maxton/LibOrbisPkg external/LibOrbisPkg
-          $p = 'external/LibOrbisPkg/LibOrbisPkg.Core/LibOrbisPkg.Core.csproj'
-          $x = Get-Content $p -Raw
-          $x = $x -replace '<TargetFramework>netcoreapp3.0</TargetFramework>', '<TargetFramework>net8.0</TargetFramework>'
-          Set-Content $p $x
-          git -C external/LibOrbisPkg rev-parse HEAD
-
+        run: ./.github/get-liborbispkg.ps1
       - name: Publish
         run: dotnet publish src/BatmanCZ/BatmanCZ.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o dist
-
       - name: Self-test
         run: dist/PS5Cestiny.exe --selftest
-
       - name: Package
         shell: pwsh
         run: |
           Copy-Item README.md, NAVOD-BATMAN.md, NAVOD-IT-TAKES-TWO.md, BATMAN.bat, IT-TAKES-TWO.bat dist/
           Copy-Item external/LibOrbisPkg/LICENSE.txt dist/LibOrbisPkg-LICENSE.txt
           Compress-Archive -Path dist/* -DestinationPath PS5-jl-cestiny-win-x64.zip
-
       - uses: actions/upload-artifact@v4
         with:
-          name: PS5-jl-cestiny-win-x64
+          name: win-x64
           path: PS5-jl-cestiny-win-x64.zip
 
-      - name: Release
-        if: github.ref == 'refs/heads/main'
+  macos:
+    runs-on: macos-latest
+    strategy:
+      matrix:
+        rid: [osx-arm64, osx-x64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Get LibOrbisPkg (LGPL-3.0)
         shell: pwsh
+        run: ./.github/get-liborbispkg.ps1
+      - name: Publish
+        run: dotnet publish src/BatmanCZ/BatmanCZ.csproj -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o dist
+      - name: Self-test
+        if: matrix.rid == 'osx-arm64'
+        run: dist/PS5Cestiny --selftest
+      - name: Package
+        run: |
+          cp README.md NAVOD-BATMAN.md NAVOD-IT-TAKES-TWO.md mac/*.command dist/
+          cp external/LibOrbisPkg/LICENSE.txt dist/LibOrbisPkg-LICENSE.txt
+          chmod +x dist/PS5Cestiny dist/*.command
+          codesign --verify dist/PS5Cestiny || codesign --force --sign - dist/PS5Cestiny
+          name="PS5-jl-cestiny-${{ matrix.rid == 'osx-arm64' && 'macos-apple-silicon' || 'macos-intel' }}"
+          mkdir "$name" && cp -R dist/. "$name/"
+          zip -r -X -y "$name.zip" "$name"
+          echo "ZIPNAME=$name.zip" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.rid }}
+          path: ${{ env.ZIPNAME }}
+
+  release:
+    needs: [windows, macos]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete latest --yes --cleanup-tag 2>$null
-          gh release create latest PS5-jl-cestiny-win-x64.zip --title "PS5 jl češtiny" --notes "Zostavené z ${{ github.sha }}" --latest
+          ls -l out
+          gh release delete latest --yes --cleanup-tag -R "${{ github.repository }}" || true
+          gh release create latest out/*.zip -R "${{ github.repository }}" --title "PS5 jl češtiny" --notes "Zostavené z ${{ github.sha }}" --latest

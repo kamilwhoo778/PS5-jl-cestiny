@@ -46,7 +46,8 @@ static class Program
         if (o.Dump == null)
         {
             Console.WriteLine("Pretiahni sem priečinok s dumpom Batmana (CUSA00135) a stlač Enter:");
-            o.Dump = Console.ReadLine()?.Trim().Trim('"');
+            o.Dump = Console.ReadLine()?.Trim().Trim('"', '\'');
+            if (o.Dump != null && !OperatingSystem.IsWindows()) o.Dump = o.Dump.Replace("\\ ", " ");   // macOS Terminal escapes spaces
         }
         if (string.IsNullOrWhiteSpace(o.Dump) || !Directory.Exists(o.Dump))
         {
@@ -336,7 +337,7 @@ static class Program
         // ---- PKG -----------------------------------------------------------------------------
         if (o.NoPkg) { rep.Line("PKG som nerobil (--no-pkg)."); return 0; }
         if (written == 0) { rep.Line("Do UPK sa nič nevložilo, PKG nerobím. Pošli report.txt."); return 4; }
-        long free = new DriveInfo(Path.GetPathRoot(outRoot)).AvailableFreeSpace;
+        long free = FreeSpace(outRoot);
         if (free < dumpBytes + 2_000_000_000L)
         {
             rep.Line($"Na disku je {free / 1e9:F1} GB, PKG potrebuje asi {dumpBytes / 1e9 + 2:F1} GB. Uvoľni miesto alebo daj --out na iný disk.");
@@ -364,9 +365,33 @@ static class Program
         return hit ?? throw new DirectoryNotFoundException("V priečinku nie je sce_sys/param.sfo. Je to celý dump hry?");
     }
 
+    static long FreeSpace(string path)
+    {
+        if (OperatingSystem.IsWindows()) return new DriveInfo(Path.GetPathRoot(path)).AvailableFreeSpace;
+        var full = Path.GetFullPath(path);
+        var drive = DriveInfo.GetDrives()
+            .Where(d => { try { return d.IsReady && full.StartsWith(d.RootDirectory.FullName, StringComparison.Ordinal); } catch { return false; } })
+            .OrderByDescending(d => d.RootDirectory.FullName.Length)
+            .FirstOrDefault();
+        return drive?.AvailableFreeSpace ?? long.MaxValue;
+    }
+
+    // decompress.exe is a Windows program. On macOS it runs through Wine, if installed.
     static (bool ok, string log) Decompress(string exe, string file, string outDir, string extra)
     {
-        var psi = new ProcessStartInfo(exe)
+        bool win = OperatingSystem.IsWindows();
+        string wine = null;
+        if (!win)
+        {
+            wine = new[] { "wine", "wine64" }
+                .SelectMany(n => (Environment.GetEnvironmentVariable("PATH") ?? "").Split(':').Append("/opt/homebrew/bin").Append("/usr/local/bin")
+                    .Select(d => Path.Combine(d, n)))
+                .FirstOrDefault(File.Exists);
+            if (wine == null)
+                return (false, "Súbory hry sú stlačené. Na Macu ich rozbalí len Wine: brew install --cask wine-stable (alebo použi Windows).");
+        }
+        string W(string p) => win ? p : "Z:" + Path.GetFullPath(p).Replace('/', '\\');
+        var psi = new ProcessStartInfo(win ? exe : wine)
         {
             UseShellExecute = false,
             RedirectStandardOutput = true,
@@ -374,9 +399,10 @@ static class Program
             CreateNoWindow = true,
             WorkingDirectory = Path.GetDirectoryName(exe),
         };
-        psi.ArgumentList.Add("-out=" + outDir);
+        if (!win) psi.ArgumentList.Add(exe);
+        psi.ArgumentList.Add("-out=" + W(outDir));
         foreach (var a in extra.Split(' ', StringSplitOptions.RemoveEmptyEntries)) psi.ArgumentList.Add(a);
-        psi.ArgumentList.Add(file);
+        psi.ArgumentList.Add(W(file));
         using var p = Process.Start(psi);
         var stdout = p.StandardOutput.ReadToEndAsync();
         var stderr = p.StandardError.ReadToEndAsync();

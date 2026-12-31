@@ -1,4 +1,4 @@
-using System.Diagnostics;
+
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
@@ -14,7 +14,6 @@ static class ItTakesTwo
 {
     const string PageUrl = "https://lokalizace.net/localizations/it-takes-two";
     const int FallbackId = 1615;
-    const string CicdecUrl = "https://github.com/Bioruebe/cicdec/releases/download/3.0.1/cicdec.zip";
     public const string LocresPath = "Nuts/Content/Localization/Nuts/en/Nuts.locres";
     static readonly byte[] LocresMagic = { 0x0E, 0x14, 0x74, 0x75, 0x67, 0x4A, 0x03, 0xFC, 0x4A, 0x15, 0x90, 0x9D, 0xC3, 0x37, 0x7F, 0x1B };
 
@@ -34,7 +33,7 @@ static class ItTakesTwo
         var pak = BuildPakV3("../../../", new[] { (LocresPath, locres) });
         void Save(string rel)
         {
-            var p = Path.Combine(outRoot, rel);
+            var p = Path.Combine(outRoot, rel.Replace('\\', Path.DirectorySeparatorChar));
             Directory.CreateDirectory(Path.GetDirectoryName(p));
             File.WriteAllBytes(p, pak);
             rep.Line("  " + rel);
@@ -81,37 +80,10 @@ static class ItTakesTwo
             exe.ExtractToFile(installer, overwrite: true);
         }
 
-        // The installer is made with Clickteam Install Creator; cicdec (BSD-3, Bioruebe) unpacks it.
-        string cicdecDir = Path.Combine(work, "cicdec");
-        string cicdec = Path.Combine(cicdecDir, "cicdec.exe");
-        if (!File.Exists(cicdec))
-        {
-            rep.Line("Sťahujem cicdec (rozbaľovač inštalátora) z GitHubu ...");
-            var cz = Path.Combine(work, "cicdec.zip");
-            await Lokalizace.DownloadAsync(CicdecUrl, cz);
-            ZipFile.ExtractToDirectory(cz, cicdecDir, overwriteFiles: true);
-        }
+        // The installer is made with Clickteam Install Creator (unpacker ported from cicdec, BSD-3).
         string extracted = Path.Combine(work, "rozbalene");
         if (Directory.Exists(extracted)) Directory.Delete(extracted, true);
-        var psi = new ProcessStartInfo(cicdec)
-        {
-            UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            RedirectStandardInput = true,
-            CreateNoWindow = true,
-            WorkingDirectory = cicdecDir,
-        };
-        psi.ArgumentList.Add(installer);
-        psi.ArgumentList.Add(extracted);
-        using (var p = Process.Start(psi))
-        {
-            p.StandardInput.Close();
-            var output = p.StandardOutput.ReadToEndAsync();
-            var err = p.StandardError.ReadToEndAsync();
-            if (!p.WaitForExit(300_000)) { p.Kill(true); throw new TimeoutException("cicdec nedobehol."); }
-            if (p.ExitCode != 0) throw new InvalidOperationException("cicdec zlyhal:\n" + output.Result + err.Result);
-        }
+        Clickteam.Extract(installer, extracted);
 
         var pakFile = Directory.GetFiles(extracted, "*.pak", SearchOption.AllDirectories).OrderByDescending(f => new FileInfo(f).Length).FirstOrDefault()
             ?? throw new InvalidDataException("V inštalátore nie je žiadny .pak.");

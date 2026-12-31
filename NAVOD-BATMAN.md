@@ -20,6 +20,9 @@ Krok za krokom od dumpu až po hranie. Platí pre európsku PS4 verziu
 7. Stiahni `PS5-jl-cestiny-win-x64.zip` z [Releases](../../releases/latest) a rozbaľ ho,
    napríklad do `E:\cz-ps5\PS5-jl-cestiny`.
 8. Myšou pretiahni priečinok `CUSA00135` na súbor `BATMAN.bat`.
+   Na Macu stiahni ZIP pre Mac, urob raz krok z časti [Mac](README.md#mac),
+   dvakrát klikni na `BATMAN.command`, do okna pretiahni priečinok `CUSA00135`
+   a stlač Enter.
 9. Otvorí sa čierne okno. Nástroj:
    - stiahne češtinu z lokalizace.net,
    - vloží text do 1 722 súborov hry,

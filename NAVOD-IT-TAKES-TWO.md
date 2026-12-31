@@ -11,6 +11,8 @@ mení iba texty. Písmo hra už má. Dump hry preto netreba.
 1. Stiahni `PS5-jl-cestiny-win-x64.zip` z [Releases](../../releases/latest) a rozbaľ ho,
    napríklad do `E:\cz-ps5\PS5-jl-cestiny`.
 2. Dvakrát klikni na `IT-TAKES-TWO.bat`.
+   Na Macu stiahni ZIP pre Mac, urob raz krok z časti [Mac](README.md#mac)
+   a dvakrát klikni na `IT-TAKES-TWO.command`.
 3. Nástroj stiahne češtinu z lokalizace.net a pripraví súbory. Trvá to pár sekúnd.
 4. Keď sa zobrazí „Hotovo. Stlač Enter“, otvor priečinok `It Takes Two CZ`
    (je vedľa `IT-TAKES-TWO.bat`). V ňom je:
